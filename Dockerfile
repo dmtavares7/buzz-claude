@@ -18,6 +18,7 @@ RUN for n in buzz-acp buzz-agent buzz-dev-mcp buzz git-credential-nostr git-sign
 RUN npm install -g @agentclientprotocol/claude-agent-acp@0.94.0 @anthropic-ai/claude-code \
  && npm cache clean --force
 
+COPY --chmod=0755 entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN useradd -m -d /home/agent agent && install -d -o agent -g agent /workspace
 USER agent
 WORKDIR /workspace
@@ -26,4 +27,4 @@ ENV HOME=/home/agent \
 
 # Autenticação: CLAUDE_CODE_OAUTH_TOKEN (claude setup-token) = assinatura.
 # NÃO defina ANTHROPIC_API_KEY: ela tem precedência e cobra pela API.
-CMD ["buzz-acp"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
