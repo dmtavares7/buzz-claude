@@ -34,6 +34,11 @@ if [ -n "${BUZZ_BOOTSTRAP_CHANNEL:-}" ] && [ -n "${id:-}" ]; then
       try{let j=JSON.parse(s);const a=Array.isArray(j)?j:(j.events||[]);const set=new Set();
       for(const e of a)for(const t of (e.tags||[]))if(t[0]==="p")set.add(t[1]);
       console.log("[diag] membros do relay: "+([...set].join(" ")||"<nenhum lido>"));}catch(e){console.log("[diag] membros do relay: erro "+e.message)}})'
+  buzz raw query '{"kinds":[0],"limit":20}' 2>/dev/null | node -e '
+    let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{
+      try{let j=JSON.parse(s);const a=Array.isArray(j)?j:(j.events||[]);
+      for(const e of a){let n="";try{n=JSON.parse(e.content).name||JSON.parse(e.content).display_name||""}catch(_){ }
+        console.log("[diag] perfil: "+e.pubkey+" "+n);}}catch(e){console.log("[diag] perfis: erro "+e.message)}})'
   buzz channels members --channel "$id" 2>&1 | head -c 1500 | sed 's/^/[diag] membros do canal: /'
   echo
 fi
