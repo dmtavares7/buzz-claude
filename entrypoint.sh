@@ -26,4 +26,16 @@ if [ -n "${BUZZ_BOOTSTRAP_CHANNEL:-}" ] && [ -n "${BUZZ_BOOTSTRAP_OWNER:-}" ]; t
   fi
 fi
 
+# Diagnóstico somente leitura: lista membros do relay e do canal no log.
+# Não concede permissão a ninguém (isso é feito explicitamente por variável).
+if [ -n "${BUZZ_BOOTSTRAP_CHANNEL:-}" ] && [ -n "${id:-}" ]; then
+  buzz raw query '{"kinds":[13534],"limit":5}' 2>/dev/null | node -e '
+    let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{
+      try{let j=JSON.parse(s);const a=Array.isArray(j)?j:(j.events||[]);const set=new Set();
+      for(const e of a)for(const t of (e.tags||[]))if(t[0]==="p")set.add(t[1]);
+      console.log("[diag] membros do relay: "+([...set].join(" ")||"<nenhum lido>"));}catch(e){console.log("[diag] membros do relay: erro "+e.message)}})'
+  buzz channels members --channel "$id" 2>&1 | head -c 1500 | sed 's/^/[diag] membros do canal: /'
+  echo
+fi
+
 exec buzz-acp "$@"
