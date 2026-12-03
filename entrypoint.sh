@@ -19,6 +19,13 @@ if [ -n "${BUZZ_BOOTSTRAP_CHANNEL:-}" ] && [ -n "${BUZZ_BOOTSTRAP_OWNER:-}" ]; t
   fi
   if [ -n "$id" ]; then
     echo "[bootstrap] canal '$name' = $id"
+    # Remove e re-adiciona o dono: força o relay a republicar a lista de membros (kind 39002),
+    # que ficou desatualizada no app (relay respondia "already a member, skipping").
+    if [ "${BUZZ_BOOTSTRAP_REFRESH_OWNER:-1}" = "1" ]; then
+      buzz channels remove-member --channel "$id" --pubkey "$BUZZ_BOOTSTRAP_OWNER" 2>&1 \
+        | sed 's/^/[bootstrap] remove-member: /'
+      sleep 2
+    fi
     buzz channels add-member --channel "$id" --pubkey "$BUZZ_BOOTSTRAP_OWNER" --role owner 2>&1 \
       | sed 's/^/[bootstrap] add-member: /'
   else
