@@ -13,7 +13,9 @@ RUN for n in buzz-acp buzz-agent buzz-dev-mcp buzz git-credential-nostr git-sign
       ln -s sprig "/usr/local/bin/$n"; \
     done
 
-RUN npm install -g @agentclientprotocol/claude-agent-acp @anthropic-ai/claude-code \
+# Fixado em 0.94.0: o buzz-acp pede ACP v2 no formato antigo e, a partir da 0.95.0,
+# o adaptador exige o novo formato v2 ("Invalid params" no initialize). 0.94.0 negocia v1.
+RUN npm install -g @agentclientprotocol/claude-agent-acp@0.94.0 @anthropic-ai/claude-code \
  && npm cache clean --force
 
 RUN useradd -m -d /home/agent agent && install -d -o agent -g agent /workspace
