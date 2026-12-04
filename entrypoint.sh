@@ -21,7 +21,7 @@ if [ -n "${BUZZ_BOOTSTRAP_CHANNEL:-}" ] && [ -n "${BUZZ_BOOTSTRAP_OWNER:-}" ]; t
     echo "[bootstrap] canal '$name' = $id"
     # Remove e re-adiciona o dono: força o relay a republicar a lista de membros (kind 39002),
     # que ficou desatualizada no app (relay respondia "already a member, skipping").
-    if [ "${BUZZ_BOOTSTRAP_REFRESH_OWNER:-1}" = "1" ]; then
+    if [ "${BUZZ_BOOTSTRAP_REFRESH_OWNER:-0}" = "1" ]; then
       buzz channels remove-member --channel "$id" --pubkey "$BUZZ_BOOTSTRAP_OWNER" 2>&1 \
         | sed 's/^/[bootstrap] remove-member: /'
       sleep 2
@@ -47,6 +47,15 @@ if [ -n "${BUZZ_BOOTSTRAP_CHANNEL:-}" ] && [ -n "${id:-}" ]; then
       for(const e of a){let n="";try{n=JSON.parse(e.content).name||JSON.parse(e.content).display_name||""}catch(_){ }
         console.log("[diag] perfil: "+e.pubkey+" "+n);}}catch(e){console.log("[diag] perfis: erro "+e.message)}})'
   buzz channels members --channel "$id" 2>&1 | head -c 1500 | sed 's/^/[diag] membros do canal: /'
+  echo
+fi
+
+# Perfil do agente: nome (e avatar/bio opcionais) vindos de variáveis do serviço.
+if [ -n "${BUZZ_AGENT_NAME:-}" ]; then
+  args=(--name "$BUZZ_AGENT_NAME")
+  [ -n "${BUZZ_AGENT_AVATAR:-}" ] && args+=(--avatar "$BUZZ_AGENT_AVATAR")
+  [ -n "${BUZZ_AGENT_ABOUT:-}" ] && args+=(--about "$BUZZ_AGENT_ABOUT")
+  buzz users set-profile "${args[@]}" 2>&1 | head -c 400 | sed 's/^/[perfil] /'
   echo
 fi
 
